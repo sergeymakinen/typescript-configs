@@ -1,0 +1,61 @@
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+name: Release
+concurrency: release
+jobs:
+  lint:
+    name: Lint
+    uses: ./.github/workflows/lint.yml
+  test:
+    name: Test
+    uses: ./.github/workflows/test.yml
+  release:
+    name: Release
+    needs:
+      - lint
+      - test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Prepare Node
+        uses: sergeymakinen/ci/prepare-node@main
+        with:
+          checkout: 'false'
+          node-directory: |
+            tsconfig
+            prettier-config
+            eslint-config
+          restore-cache-only: true
+      - name: Set up GitHub Actions user
+        run: |
+          git config --global user.name github-actions[bot]
+          git config --global user.email 41898282+github-actions[bot]@users.noreply.github.com
+      - name: Publish and tag new versions
+        shell: bash
+        run: |
+          for dir in tsconfig prettier-config eslint-config; do
+            name=$(jq -r .name "$dir/package.json")
+            version=$(jq -r .version "$dir/package.json")
+            tag="$name@$version"
+            if [[ "$(npm view "$tag" version 2>/dev/null)" == "$version" ]]; then
+              echo "$tag is already published"
+            else
+              ( cd "$dir" && pnpm publish --access public )
+              echo "::notice::Published $tag"
+            fi
+
+            if [[ -z "$(git tag --list "$tag")" ]]; then
+              git tag -a "$tag" -m "$tag"
+              git push origin "$tag"
+            fi
+          done

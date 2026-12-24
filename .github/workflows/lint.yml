@@ -1,0 +1,28 @@
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+name: Lint
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    container: ghcr.io/sergeymakinen/ci:debian
+    steps:
+      - name: Prepare Node
+        uses: sergeymakinen/ci/prepare-node@main
+        with:
+          working-directory: eslint-config
+      - name: Install dependencies
+        working-directory: eslint-config
+        run: pnpm install
+      - name: Check types
+        working-directory: eslint-config
+        run: pnpm exec tsc --noEmit
+      - name: Lint
+        working-directory: eslint-config
+        run: pnpm exec eslint .

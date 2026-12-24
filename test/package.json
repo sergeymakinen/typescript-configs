@@ -1,0 +1,16 @@
+{
+  "name": "test",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "prettier": "@sergeymakinen/prettier-config",
+  "devDependencies": {
+    "@sergeymakinen/eslint-config": "file:eslint-config.tgz",
+    "@sergeymakinen/prettier-config": "file:prettier-config.tgz",
+    "@sergeymakinen/tsconfig": "file:tsconfig.tgz",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.7.0",
+    "prettier": "^3.9.5",
+    "typescript": "^6.0.3"
+  }
+}

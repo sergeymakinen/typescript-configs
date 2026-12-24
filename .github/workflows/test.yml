@@ -1,0 +1,21 @@
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+name: Test
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    container: ghcr.io/sergeymakinen/ci:debian
+    steps:
+      - name: Prepare Node
+        uses: sergeymakinen/ci/prepare-node@main
+        with:
+          working-directory: test
+      - name: Test
+        run: scripts/test.sh
