@@ -1,0 +1,40 @@
+{
+  "name": "@sergeymakinen/eslint-config",
+  "version": "3.2.1",
+  "author": "Sergey Makinen <sergey@makinen.ru>",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "index.ts"
+  ],
+  "main": "index.ts",
+  "types": "index.ts",
+  "scripts": {
+    "version:minor": "pnpm version minor --no-git-tag-version",
+    "version:patch": "pnpm version patch --no-git-tag-version",
+    "preversion": "pnpm lint && tsc --noEmit",
+    "lint": "eslint --fix",
+    "update": "pnpm update"
+  },
+  "packageManager": "pnpm@12.23.0",
+  "prettier": "@sergeymakinen/prettier-config",
+  "peerDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.0.1",
+    "eslint": "^10.7.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-perfectionist": "^5.10.0",
+    "eslint-plugin-prettier": "^5.5.6",
+    "jiti": "^2.7.0",
+    "prettier": "^3.9.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "devDependencies": {
+    "@sergeymakinen/prettier-config": "^1.0.2",
+    "@sergeymakinen/tsconfig": "^2.0.1",
+    "@types/node": "^24.19.4",
+    "globals": "^17.7.0",
+    "prettier": "^3.9.5"
+  }
+}
