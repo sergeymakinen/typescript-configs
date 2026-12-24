@@ -1,6 +1,6 @@
 {
   "name": "@sergeymakinen/prettier-config",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Shared Prettier config",
   "author": "Sergey Makinen <sergey@makinen.ru>",
   "license": "MIT",

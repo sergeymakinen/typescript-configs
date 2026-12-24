@@ -1,6 +1,6 @@
 {
   "name": "@sergeymakinen/tsconfig",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Shared TypeScript config",
   "author": "Sergey Makinen <sergey@makinen.ru>",
   "license": "MIT",
