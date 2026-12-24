@@ -1,1 +1,3 @@
 lockfile: false
+minimumReleaseAgeExclude:
+  - '@sergeymakinen/*'

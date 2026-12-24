@@ -1,8 +1,14 @@
 {
   "name": "@sergeymakinen/prettier-config",
   "version": "1.0.2",
+  "description": "Shared Prettier config",
   "author": "Sergey Makinen <sergey@makinen.ru>",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sergeymakinen/typescript-configs.git",
+    "directory": "prettier-config"
+  },
   "files": [
     ".prettierrc.json"
   ],
