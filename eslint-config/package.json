@@ -1,6 +1,6 @@
 {
   "name": "@sergeymakinen/eslint-config",
-  "version": "3.2.3",
+  "version": "3.2.4",
   "description": "Shared ESLint config",
   "author": "Sergey Makinen <sergey@makinen.ru>",
   "license": "MIT",
