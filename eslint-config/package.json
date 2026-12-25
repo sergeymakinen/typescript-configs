@@ -16,9 +16,6 @@
   "main": "index.ts",
   "types": "index.ts",
   "scripts": {
-    "version:minor": "pnpm version minor --no-git-tag-version",
-    "version:patch": "pnpm version patch --no-git-tag-version",
-    "preversion": "pnpm lint && tsc --noEmit",
     "lint": "eslint --fix",
     "update": "pnpm update"
   },
