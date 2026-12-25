@@ -1,0 +1,119 @@
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to release
+        type: choice
+        options:
+          - tsconfig
+          - prettier-config
+          - eslint-config
+      bump:
+        description: Version bump
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - prepatch
+          - preminor
+          - premajor
+          - prerelease
+      version:
+        description: Exact version instead of bump
+        type: string
+permissions:
+  contents: write
+  id-token: write
+name: Auto Release
+concurrency: release
+jobs:
+  check:
+    name: Check
+    if: github.event_name == 'workflow_dispatch'
+    uses: sergeymakinen/ci/.github/workflows/auto-release.yml@main
+    with:
+      dry-run: true
+      tag-prefix: '@sergeymakinen/${{ inputs.package }}@'
+      commit-path: ${{ inputs.package }}
+      bump: ${{ inputs.bump }}
+      version: ${{ inputs.version }}
+  lint:
+    name: Lint
+    needs: check
+    if: ${{ !cancelled() && !failure() }}
+    uses: ./.github/workflows/lint.yml
+  test:
+    name: Test
+    needs: check
+    if: ${{ !cancelled() && !failure() }}
+    uses: ./.github/workflows/test.yml
+  auto_release:
+    name: Auto Release
+    needs:
+      - lint
+      - test
+    if: github.event_name == 'workflow_dispatch'
+    uses: sergeymakinen/ci/.github/workflows/auto-release.yml@main
+    with:
+      tag-prefix: '@sergeymakinen/${{ inputs.package }}@'
+      commit-path: ${{ inputs.package }}
+      bump: ${{ inputs.bump }}
+      version: ${{ inputs.version }}
+      node-directory: ${{ inputs.package }}
+    secrets: inherit
+  release:
+    name: Release
+    needs:
+      - lint
+      - test
+      - auto_release
+    # `auto_release` is skipped on push, which would skip this job too.
+    if: ${{ !cancelled() && !failure() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.auto_release.outputs.next-tag }}
+          fetch-depth: 0
+      - name: Prepare Node
+        uses: sergeymakinen/ci/prepare-node@main
+        with:
+          checkout: 'false'
+          node-directory: |
+            tsconfig
+            prettier-config
+            eslint-config
+          restore-cache-only: true
+      - name: Set up GitHub Actions user
+        run: |
+          git config --global user.name github-actions[bot]
+          git config --global user.email 41898282+github-actions[bot]@users.noreply.github.com
+      - name: Publish and tag new versions
+        shell: bash
+        run: |
+          for dir in tsconfig prettier-config eslint-config; do
+            name=$(jq -r .name "$dir/package.json")
+            version=$(jq -r .version "$dir/package.json")
+            tag="$name@$version"
+            if [[ "$(npm view "$tag" version 2>/dev/null)" == "$version" ]]; then
+              echo "$tag is already published"
+            else
+              npm_tag=latest
+              if [[ "$version" == *-* ]]; then
+                npm_tag=beta
+              fi
+              # Checked out tag isn't on branch, which `pnpm` requires.
+              ( cd "$dir" && pnpm publish --access public --tag "$npm_tag" --no-git-checks )
+              echo "::notice::Published $tag"
+            fi
+
+            if [[ -z "$(git tag --list "$tag")" ]]; then
+              git tag -a "$tag" -m "$tag"
+              git push origin "$tag"
+            fi
+          done
